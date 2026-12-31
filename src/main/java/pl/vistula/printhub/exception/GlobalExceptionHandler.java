@@ -21,6 +21,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleNotFound(CustomerNotFoundException ex) {
         return buildError(HttpStatus.NOT_FOUND, ex.getMessage(), null);
     }
+    // Order ID does not exist -> 404
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleOrderNotFound(OrderNotFoundException ex) {
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage(), null);
+    }
+
+    // Deleting a customer or product that is used in an order -> 409
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleInUse(
+            org.springframework.dao.DataIntegrityViolationException ex) {
+        return buildError(HttpStatus.CONFLICT, "Cannot do this: it is used in an order", null);
+    }
 
     // Product ID does not exist -> 404
     @ExceptionHandler(ProductNotFoundException.class)
