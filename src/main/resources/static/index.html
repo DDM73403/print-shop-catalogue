@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintHub</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #243247;
+        }
+        header {
+            background: #2456a6;
+            color: white;
+            padding: 18px 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            margin-bottom: 6px;
+        }
+        p {
+            color: #64748b;
+            margin-top: 0;
+        }
+        section {
+            background: white;
+            padding: 20px;
+            border: 1px solid #dbe3ee;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        h2 {
+            margin-top: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #e8f0fc;
+            color: #244b85;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <header>PrintHub</header>
+    <main>
+    <h1>Shop Catalogue</h1>
+    <p>Browse customers and products.</p>
+
+    <section id="customers-page">
+    <h2>Customers</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First name</th>
+                <th>Last name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Company</th>
+            </tr>
+        </thead>
+        <tbody id="customers"></tbody>
+    </table>
+
+    </section>
+    <section id="products-page">
+    <h2>Products</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody id="products"></tbody>
+    </table>
+
+    </section>
+
+    </main>
+
+    <script>
+
+        function addRow(tableId, values) {
+            const row = document.createElement("tr");
+            values.forEach(function(value) {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "-";
+                row.appendChild(cell);
+            });
+            document.getElementById(tableId).appendChild(row);
+        }
+
+        fetch("/api/customers")
+            .then(function(response) {
+                if (!response.ok) throw new Error("Could not load customers");
+                return response.json();
+            })
+            .then(function(customers) {
+                customers.forEach(function(customer) {
+                    addRow("customers", [
+                        customer.id, customer.firstName, customer.lastName,
+                        customer.email, customer.phone, customer.companyName
+                    ]);
+                });
+            })
+            .catch(function(error) {
+                document.getElementById("customers").textContent = error.message;
+            });
+
+        fetch("/api/products")
+            .then(function(response) {
+                if (!response.ok) throw new Error("Could not load products");
+                return response.json();
+            })
+            .then(function(products) {
+                products.forEach(function(product) {
+                    addRow("products", [
+                        product.id, product.name, product.category,
+                        product.price, product.details
+                    ]);
+                });
+            })
+            .catch(function(error) {
+                document.getElementById("products").textContent = error.message;
+            });
+    </script>
+</body>
+</html>
